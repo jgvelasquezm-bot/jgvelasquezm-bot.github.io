@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mercosto Supermercado</title>
+  <style>
+    :root{
+      --rojo: #d62828;
+      --rojo-oscuro: #a4161a;
+      --amarillo: #ffcc00;
+      --fondo: #fdf6f6;
+      --texto: #212121;
+      --card: #ffffff;
+      --shadow-red: rgba(214,40,40,0.18);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, Poppins, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;background:var(--fondo);color:var(--texto);-webkit-font-smoothing:antialiased}
+    header{display:flex;align-items:center;justify-content:space-between;background:var(--rojo);color:#fff;padding:16px 20px;position:sticky;top:0;z-index:40}
+    .logo{font-weight:800;font-size:20px}
+    nav{display:flex;gap:14px;align-items:center}
+    nav a{color:#fff;text-decoration:none;cursor:pointer;font-weight:600}
+    .hero{padding:28px 20px;background:linear-gradient(90deg,var(--amarillo),var(--rojo));color:#fff;text-align:center}
+    .hero h1{margin:0 0 6px;font-size:22px}
+    .hero p{margin:0;color:#331a00;opacity:0.95}
+
+    .gallery-wrap{padding:22px 20px}
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:16px;
+      align-items:start;
+      justify-items:stretch;
+    }
+
+    @media (max-width:1200px){ .grid{grid-template-columns:repeat(4,1fr);} }
+    @media (max-width:960px){ .grid{grid-template-columns:repeat(3,1fr);} }
+    @media (max-width:720px){ .grid{grid-template-columns:repeat(2,1fr);} }
+    @media (max-width:430px){ .grid{grid-template-columns:repeat(1,1fr);} }
+
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:12px;
+      box-shadow:0 6px 14px rgba(19,19,19,0.04);
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      transition:transform .25s ease, box-shadow .25s ease;
+      position:relative;
+      overflow:visible;
+    }
+
+    .card:hover{
+      transform:translateY(-6px) scale(1.02);
+      box-shadow: 0 16px 36px rgba(2,6,23,0.12), 0 6px 20px var(--shadow-red);
+    }
+
+    .img-wrap{width:150px;height:150px;border-radius:8px;overflow:hidden;margin:0 auto;flex-shrink:0;transition:transform .25s}
+    .img-wrap img{width:150px;height:150px;object-fit:cover;display:block}
+
+    .card:hover .img-wrap{transform:scale(1.06)}
+
+    .title{font-weight:700;color:var(--rojo);text-align:center}
+    .desc{font-size:13px;color:#555;text-align:center;margin-top:4px}
+    .price{font-weight:800;color:var(--rojo-oscuro);text-align:center;margin-top:6px}
+    .card .actions{display:flex;gap:8px;justify-content:center;margin-top:6px}
+    .btn{background:var(--amarillo);border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700}
+    .btn.secondary{background:#eee;color:#111}
+    .btn:active{transform:translateY(1px)}
+
+    .cart-toggle{position:fixed;right:22px;top:22px;background:var(--rojo-oscuro);color:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,0.2)}
+    .cart-toggle .count{background:#fff;color:var(--rojo-oscuro);padding:2px 8px;border-radius:999px;margin-left:8px;font-weight:700}
+
+    .cart-panel{
+      position:fixed;right:0;top:0;height:100vh;width:380px;max-width:92%;background:var(--card);box-shadow:-20px 0 40px rgba(0,0,0,0.25);transform:translateX(110%);transition:transform .35s cubic-bezier(.2,.9,.2,1);z-index:70;padding:18px;display:flex;flex-direction:column;
+    }
+    .cart-panel.open{transform:translateX(0)}
+    .cart-panel h3{margin:0 0 10px;color:var(--rojo)}
+    .cart-list{flex:1;overflow:auto;padding-right:6px}
+    .cart-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #eee}
+    .cart-row .name{max-width:65%}
+    .cart-actions{display:flex;gap:8px;align-items:center}
+    .small-btn{background:#f3f3f3;border-radius:8px;padding:6px 8px;border:none;cursor:pointer}
+
+    .cart-footer{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+    .total-line{display:flex;justify-content:space-between;font-weight:800;font-size:18px}
+    .cart-footer .btn{width:100%}
+
+    .flying{
+      position:fixed;z-index:1200;pointer-events:none;border-radius:8px;transition:transform .7s cubic-bezier(.2,.9,.2,1),opacity .6s;
+      width:140px;height:140px;object-fit:cover;
+    }
+
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:120;opacity:0;pointer-events:none;transition:opacity .6s}
+    .overlay.open{opacity:1;pointer-events:auto}
+    .modal{background:#fff;padding:22px;border-radius:12px;max-width:420px;text-align:center;box-shadow:0 12px 36px rgba(0,0,0,0.3)}
+    .modal h2{margin:0 0 8px;color:var(--rojo-oscuro)}
+    .modal p{margin:0;color:#333}
+    .close-modal{margin-top:12px;padding:8px 12px;border-radius:8px;border:none;background:var(--rojo);color:#fff;font-weight:700;cursor:pointer}
+
+    footer{background:var(--rojo-oscuro);color:#fff;text-align:center;padding:14px;margin-top:20px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Supermercado Mercosto</div>
+    <nav>
+      <a id="link-products">Productos</a>
+      <a id="link-cart">Carrito</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>¡Bienvenido a Mercosto!</h1>
+    <p>Supermercado mercosto - productos básicos</p>
+  </section>
+
+  <main class="gallery-wrap">
+    <div class="grid" id="grid-products" aria-live="polite">
+    </div>
+  </main>
+
+  <button class="cart-toggle" id="cart-toggle">🛒 Carrito <span class="count" id="cart-count">0</span></button>
+
+  <aside class="cart-panel" id="cart-panel" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>Tu carrito</h3>
+      <button class="small-btn" id="close-cart">Cerrar ✖</button>
+    </div>
+    <div class="cart-list" id="cart-list"></div>
+
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="small-btn" id="empty-cart">Vaciar carrito</button>
+      <button class="small-btn" id="checkout-btn" style="margin-left:auto;background:var(--rojo);color:#fff">Pagar</button>
+    </div>
+
+    <div class="cart-footer">
+      <div class="total-line"><span>Total</span><span id="cart-total">$0</span></div>
+    </div>
+  </aside>
+
+  <div class="overlay" id="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">✅ Pago confirmado</h2>
+      <p>¡Gracias por comprar en Mercosto!</p>
+      <button class="close-modal" id="modal-close">Aceptar</button>
+    </div>
+  </div>
+
+  <footer>© <span id="year"></span> Mercosto — Tu supermercado de confianza</footer>
+
+  <script>
+
+    const products = [
+      {id:1, nombre:'Manzanas (kilo)', precio: 6500, img: 'https://www.recetasnestle.com.co/sites/default/files/styles/crop_article_banner_desktop_nes/public/2022-02/Main-Banner-Desktop-1200x384_0.webp?itok=EkJPddfU'},
+      {id:2, nombre:'Pan integral (unidad)', precio: 2500, img: 'https://comedera.com/wp-content/uploads/sites/9/2022/02/pan-de-salvado_shutterstock_49768897.jpg?fit=1316,881&crop=0px,71px,1316px,740px', desc:'Pan integral artesanal'},
+      {id:3, nombre:'Leche 1L', precio: 4200, img: 'https://www.alqueria.com.co/_next/image?url=https%3A%2F%2Falqueriauploads.s3.us-east-1.amazonaws.com%2Fprod%2F02_AQR_WEB_AJUSTE_LANDING_PEQUENAS_ea9fa7a1bc.png&w=3840&q=75', desc:'Leche pasteurizada 1 litro'},
+      {id:4, nombre:'Huevos (12u)', precio: 9000, img: 'https://cdn.wikifarmer.com/images/detailed/2023/10/iStock-1138637786-2048x1365-1.jpg', desc:'Docena de huevos de granja'},
+      {id:5, nombre:'Queso (kilo)', precio: 22000, img: 'https://i0.wp.com/www.gastronoming.com/wp-content/uploads/2023/01/Queso-Gouda.jpg?w=900&ssl=1', desc:'Queso fresco, kilo'},
+      {id:6, nombre:'Arroz 1kg', precio: 3500, img: 'https://olimpica.vtexassets.com/arquivos/ids/866342-1200-auto?v=637910006294070000&width=1200&height=auto&aspect=true', desc:'Arroz blanco 1 kg'},
+      {id:7, nombre:'Aceite 1L', precio: 10500, img: ' https://gracol.com.co/wp-content/uploads/2024/03/miaceite-producto-768x768.jpg', desc:'Aceite vegetal 1 litro'},
+      {id:8, nombre:'Azúcar 1kg', precio: 4200, img: 'https://www.todoaseo.com/wp-content/uploads/2017/03/AZ%C3%9ACAR-1-KILO-BLANCA-RF-00879.jpg', desc:'Azúcar refinada 1 kg'},
+      {id:9, nombre:'Sal 1kg', precio: 1800, img: 'https://exitocol.vtexassets.com/arquivos/ids/31164299/Sal-Refinada-1000-gr-125407_a.jpg?v=638956192289930000', desc:'Sal yodada 1 kg'},
+      {id:10, nombre:'Pasta 500g', precio: 2800, img: 'https://megatiendas.vtexassets.com/arquivos/ids/169348-1200-auto?v=638528550082430000&width=1200&height=auto&aspect=true', desc:'Pasta seca 500 g'},
+      {id:11, nombre:'Tomates (kilo)', precio: 4200, img: 'https://imag.bonviveur.com/racimos-de-tomates-frescos-vendidos-como-verdura.webp', desc:'Kilo de tomates rojos'},
+      {id:12, nombre:'Cebollas (kilo)', precio: 3000, img: 'https://www.gob.mx/cms/uploads/article/main_image/45684/como-eliminar-las-estrias-con-cebolla.jpg', desc:'Cebollas para cocinar, por kilo'},
+      {id:13, nombre:'Papas (kilo)', precio: 3400, img: 'https://www.saborusa.com.pa/imagesmg/imagenes/5ff3e6a0b703f_potatoes-food-supermarket-agriculture-JG7QGNY.jpg', desc:'Papas frescas, kilo'},
+      {id:14, nombre:'Pollo entero (kilo)', precio: 9500, img: 'https://imarkt.co/wp-content/uploads/2021/02/Pollo-Entero-Unidad-iMarkt.co_.jpg.webp', desc:'Pollo fresco por kilo'},
+      {id:15, nombre:'Carne molida (kilo)', precio: 22000, img: 'https://walmarthn.vtexassets.com/arquivos/ids/361356-1200-900?v=638419882586770000&width=1200&height=900&aspect=true', desc:'Carne molida de res, kilo'},
+      {id:16, nombre:'Pescado (kilo)', precio: 18000, img: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgzMatlTdak0qDTy-SB32xwgkG0_vfXNEsofYmlgxmG1vhQZuE-wV8WUamRaOZmznyj99Q4axnjZ57l3qQazKOjHm-HiW708828QspVDVu64uomS_Gbt_3CBMOrQWJtcKScbDxTCVSObPc/s1600/pescado+al+crudo.jpg', desc:'Pescado fresco, kilo'},
+      {id:17, nombre:'Jabón de ropa 500g', precio: 6500, img: 'https://cdn1.totalcommerce.cloud/casalimpia/product-image/es/jabon-polvo-fab-x-850-gr-bolsa-1.webp', desc:'Jabón en polvo 500 g'},
+      {id:18, nombre:'Detergente 1L', precio: 9000, img: 'https://stockimages.tiendasd1.com/stockimages.tiendasd1.com/kobastockimages/IMAGENES/12000427/detergente-liquido-para-ropa-delicada-bonaropa-1000-ml-01.png', desc:'Detergente líquido 1 litro'},
+      {id:19, nombre:'Papel higiénico (pack)', precio: 12000, img: 'https://mistiendas.com.co/333-large_default/papel-hig-flia-triple-hoja-x24-rollos.jpg', desc:'Pack 4 rollos, suave'},
+      {id:20, nombre:'Café 500g', precio: 17000, img: 'https://www.tiendaedexa.com/6433-large_default/cafe-sello-rojo-institucional-fuerte-en-bolsa-x-500-grs.jpg', desc:'Café molido 500 g'}
+    ];
+
+    let cart = {};
+
+    const $ = sel => document.querySelector(sel);
+    const formatCOP = n => {
+      return '$' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    const grid = $('#grid-products');
+    function renderGrid(){
+      grid.innerHTML = '';
+      products.forEach(p => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="img-wrap"><img src="${p.img}" alt="${escapeHtml(p.nombre)}"></div>
+          <div class="title">${escapeHtml(p.nombre)}</div>
+          <div class="desc">${escapeHtml(p.desc)}</div>
+          <div class="price">${formatCOP(p.precio)}</div>
+          <div class="actions">
+            <button class="btn add-btn" data-id="${p.id}">Añadir</button>
+            <button class="btn secondary details" data-id="${p.id}">Ver</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      document.querySelectorAll('.add-btn').forEach(b => b.addEventListener('click', onAdd));
+      document.querySelectorAll('.details').forEach(b => b.addEventListener('click', onDetails));
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    function onAdd(e){
+      const id = parseInt(e.currentTarget.dataset.id);
+      const product = products.find(x => x.id === id);
+      if(!product) return;
+
+      const img = e.currentTarget.closest('.card').querySelector('img');
+      const rect = img.getBoundingClientRect();
+      const flying = img.cloneNode(true);
+      flying.className = 'flying';
+      flying.style.left = rect.left + 'px';
+      flying.style.top = rect.top + 'px';
+      flying.style.width = rect.width + 'px';
+      flying.style.height = rect.height + 'px';
+      document.body.appendChild(flying);
+
+      const cartToggle = document.getElementById('cart-toggle');
+      const tgtRect = cartToggle.getBoundingClientRect();
+      const tx = tgtRect.left + tgtRect.width/2 - rect.width/2;
+      const ty = tgtRect.top + tgtRect.height/2 - rect.height/2;
+
+      requestAnimationFrame(()=> {
+        flying.style.transform = `translate(${tx - rect.left}px, ${ty - rect.top}px) scale(0.25)`;
+        flying.style.opacity = '0.6';
+      });
+
+      setTimeout(() => {
+        flying.remove();
+        addToCart(product);
+        pulseElement(cartToggle);
+      }, 700);
+    }
+
+    function pulseElement(el){
+      el.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:220});
+    }
+
+    function addToCart(product){
+      if(!cart[product.id]) cart[product.id] = {...product, qty:0};
+      cart[product.id].qty += 1;
+      updateCartUI();
+    }
+
+    const cartPanel = $('#cart-panel');
+    const cartList = $('#cart-list');
+    const countEl = $('#cart-count');
+    const totalEl = $('#cart-total');
+
+    function updateCartUI(){
+      cartList.innerHTML = '';
+      let total = 0;
+      const items = Object.values(cart);
+      if(items.length === 0){
+        cartList.innerHTML = '<div style="padding:12px;color:#666">Tu carrito está vacío.</div>';
+      } else {
+        items.forEach(it => {
+          const row = document.createElement('div');
+          row.className = 'cart-row';
+          row.innerHTML = `
+            <div>
+              <div class="name">${escapeHtml(it.nombre)} ${it.qty>1?`<span style="color:#666;font-weight:600"> x${it.qty}</span>`:''}</div>
+              <div style="color:#777;font-size:13px">${formatCOP(it.precio)} c/u</div>
+            </div>
+            <div class="cart-actions">
+              <button class="small-btn dec" data-id="${it.id}">-</button>
+              <button class="small-btn inc" data-id="${it.id}">+</button>
+              <button class="small-btn del" data-id="${it.id}" title="Eliminar">❌</button>
+            </div>
+          `;
+          cartList.appendChild(row);
+        });
+      }
+      Object.values(cart).forEach(i => total += i.precio * i.qty);
+      totalEl.textContent = formatCOP(total);
+      countEl.textContent = String(Object.values(cart).reduce((s,i)=>s+i.qty,0));
+      document.querySelectorAll('.del').forEach(b => b.addEventListener('click', e => {
+        const id = parseInt(e.currentTarget.dataset.id);
+        delete cart[id];
+        updateCartUI();
+      }));
+      document.querySelectorAll('.inc').forEach(b => b.addEventListener('click', e => {
+        const id = parseInt(e.currentTarget.dataset.id);
+        if(cart[id]) { cart[id].qty += 1; updateCartUI(); }
+      }));
+      document.querySelectorAll('.dec').forEach(b => b.addEventListener('click', e => {
+        const id = parseInt(e.currentTarget.dataset.id);
+        if(!cart[id]) return;
+        cart[id].qty -= 1;
+        if(cart[id].qty <= 0) delete cart[id];
+        updateCartUI();
+      }));
+    }
+
+    $('#empty-cart').addEventListener('click', () => {
+      if(confirm('¿Vaciar todo el carrito?')){ cart = {}; updateCartUI(); }
+    });
+
+    $('#cart-toggle').addEventListener('click', () => {
+      toggleCart(true);
+    });
+    $('#link-cart').addEventListener('click', () => toggleCart(true));
+    $('#close-cart').addEventListener('click', () => toggleCart(false));
+    function toggleCart(open){
+      if(open){
+        cartPanel.classList.add('open');
+        cartPanel.setAttribute('aria-hidden','false');
+      } else {
+        cartPanel.classList.remove('open');
+        cartPanel.setAttribute('aria-hidden','true');
+      }
+    }
+
+    $('#checkout-btn').addEventListener('click', ()=> {
+      if(Object.keys(cart).length === 0){ alert('El carrito está vacío.'); return; }
+      playRegisterSound();
+      showModal();
+      setTimeout(()=>{ cart = {}; updateCartUI(); toggleCart(false); }, 800);
+    });
+
+    const overlay = $('#overlay');
+    const modalClose = $('#modal-close');
+    function showModal(){
+      overlay.classList.add('open');
+      setTimeout(()=> hideModal(), 3200);
+    }
+    function hideModal(){
+      overlay.classList.remove('open');
+    }
+    modalClose.addEventListener('click', hideModal);
+
+    function onDetails(e){
+      const id = parseInt(e.currentTarget.dataset.id);
+      const p = products.find(x=>x.id===id);
+      if(!p) return;
+      alert(`${p.nombre}\n\n${p.desc}\nPrecio: ${formatCOP(p.precio)}`);
+    }
+
+    $('#link-products').addEventListener('click', ()=> { window.scrollTo({top:0,behavior:'smooth'}); });
+
+    renderGrid();
+    updateCartUI();
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function playRegisterSound(){
+      try{
+        const ctx = new (window.AudioContext||window.webkitAudioContext)();
+        const now = ctx.currentTime;
+
+        const o1 = ctx.createOscillator();
+        const g1 = ctx.createGain();
+        o1.type = 'sine';
+        o1.frequency.setValueAtTime(440, now);
+        g1.gain.setValueAtTime(0.0001, now);
+        g1.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        o1.connect(g1); g1.connect(ctx.destination);
+        o1.start(now); o1.stop(now + 0.22);
+
+        const o2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        o2.type = 'triangle';
+        o2.frequency.setValueAtTime(720, now + 0.08);
+        g2.gain.setValueAtTime(0.0001, now + 0.08);
+        g2.gain.exponentialRampToValueAtTime(0.09, now + 0.12);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        o2.connect(g2); g2.connect(ctx.destination);
+        o2.start(now + 0.08); o2.stop(now + 0.42);
+
+        const bufferSize = ctx.sampleRate * 0.03;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for(let i=0;i<bufferSize;i++){
+          data[i] = (Math.random()*2-1) * Math.exp(-i/(ctx.sampleRate*0.01)) * 0.2;
+        }
+        const bsrc = ctx.createBufferSource();
+        bsrc.buffer = buffer;
+        const bg = ctx.createGain();
+        bg.gain.setValueAtTime(0.25, now + 0.3);
+        bsrc.connect(bg); bg.connect(ctx.destination);
+        bsrc.start(now + 0.3);
+      }catch(e){
+        console.warn('Audio error', e);
+      }
+    }
+
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape'){
+        toggleCart(false);
+        hideModal();
+      }
+    });
+
+  </script>
+</body>
+</html>
